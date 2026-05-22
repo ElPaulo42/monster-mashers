@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monster Masher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --lila-900: #1a0a2e;
+    --lila-800: #2d1254;
+    --lila-700: #4a1e7a;
+    --lila-600: #6b2fa0;
+    --lila-500: #8b45c8;
+    --lila-400: #a966d8;
+    --lila-300: #c48de8;
+    --lila-200: #ddb8f5;
+    --lila-100: #f0dcfd;
+    --orange-500: #ff6b1a;
+    --orange-400: #ff8c42;
+    --orange-300: #ffb07a;
+    --orange-200: #ffd4b3;
+    --green-500: #39d353;
+    --green-400: #6aed7e;
+    --bg: #0f0520;
+    --card: #1e0d3a;
+    --card2: #2a1250;
+    --text: #f0dcfd;
+    --text-muted: #a87ccc;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, rgba(107,47,160,0.25) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 60% at 80% 80%, rgba(255,107,26,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(74,30,122,0.15) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Floating spooky particles */
+  .particle {
+    position: fixed;
+    pointer-events: none;
+    font-size: 18px;
+    opacity: 0.15;
+    animation: floatUp linear infinite;
+    z-index: 0;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.15; }
+    90% { opacity: 0.1; }
+    100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* Header / Logo */
+  header {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .logo-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(135deg, var(--lila-800) 0%, var(--lila-900) 100%);
+    border: 1px solid var(--lila-600);
+    border-radius: 20px;
+    padding: 14px 28px;
+    margin-bottom: 10px;
+    box-shadow: 0 0 40px rgba(139,69,200,0.3), inset 0 1px 0 rgba(255,255,255,0.05);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .logo-wrap::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,107,26,0.06), transparent);
+    animation: shimmer 3s ease-in-out infinite;
+  }
+  @keyframes shimmer { 0%,100%{opacity:0} 50%{opacity:1} }
+
+  .logo-icon svg { width: 52px; height: 52px; }
+
+  .logo-text {
+    font-family: 'Creepster', cursive;
+    font-size: 2.8rem;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, var(--lila-300) 0%, var(--orange-400) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+
+  .tagline {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* Main layout */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  /* Monster preview */
+  .preview-panel {
+    background: var(--card);
+    border: 1px solid var(--lila-700);
+    border-radius: 24px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: sticky;
+    top: 2rem;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.04);
+  }
+
+  .preview-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 1.2rem;
+  }
+
+  .monster-svg-wrap {
+    width: 200px;
+    height: 300px;
+    position: relative;
+  }
+
+  .monster-svg-wrap svg {
+    width: 200px;
+    height: 300px;
+  }
+
+  .monster-name-display {
+    margin-top: 1.2rem;
+    text-align: center;
+  }
+
+  .monster-name-display .name {
+    font-family: 'Creepster', cursive;
+    font-size: 1.5rem;
+    color: var(--lila-300);
+    letter-spacing: 1px;
+  }
+
+  .monster-name-display .level {
+    font-size: 0.75rem;
+    color: var(--orange-400);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* Mix button */
+  .mix-btn {
+    margin-top: 1.5rem;
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--orange-500), #e5500a);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(255,107,26,0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .mix-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.12), transparent);
+  }
+
+  .mix-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(255,107,26,0.45); }
+  .mix-btn:active { transform: scale(0.97); }
+
+  /* Selector panel */
+  .selector-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .part-section {
+    background: var(--card);
+    border: 1px solid var(--lila-700);
+    border-radius: 20px;
+    padding: 1.25rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+
+  .part-section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+
+  .part-badge {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .badge-head { background: rgba(139,69,200,0.25); color: var(--lila-300); border: 1px solid var(--lila-600); }
+  .badge-body { background: rgba(255,107,26,0.15); color: var(--orange-300); border: 1px solid rgba(255,107,26,0.3); }
+  .badge-feet { background: rgba(57,211,83,0.12); color: var(--green-400); border: 1px solid rgba(57,211,83,0.3); }
+
+  .part-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .part-btn {
+    background: var(--card2);
+    border: 1.5px solid var(--lila-700);
+    border-radius: 14px;
+    padding: 6px 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.15s, background 0.15s, transform 0.12s;
+    aspect-ratio: 1;
+    overflow: hidden;
+  }
+
+  .part-btn svg {
+    width: 100%;
+    height: 100%;
+    max-width: 54px;
+    max-height: 54px;
+  }
+
+  .part-btn:hover {
+    border-color: var(--lila-400);
+    background: var(--lila-800);
+    transform: scale(1.06);
+  }
+
+  .part-btn.selected-head { border-color: var(--lila-400); background: rgba(139,69,200,0.2); box-shadow: 0 0 12px rgba(139,69,200,0.4); }
+  .part-btn.selected-body { border-color: var(--orange-400); background: rgba(255,107,26,0.15); box-shadow: 0 0 12px rgba(255,107,26,0.3); }
+  .part-btn.selected-feet { border-color: var(--green-400); background: rgba(57,211,83,0.1); box-shadow: 0 0 12px rgba(57,211,83,0.25); }
+
+  /* Animations */
+  @keyframes popIn {
+    0% { transform: scale(0.7); opacity: 0; }
+    60% { transform: scale(1.08); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .part-anim { animation: popIn 0.3s cubic-bezier(.34,1.56,.64,1) forwards; }
+
+  @keyframes monsterBounce {
+    0%,100% { transform: translateY(0); }
+    30% { transform: translateY(-8px) rotate(-3deg); }
+    60% { transform: translateY(-4px) rotate(2deg); }
+  }
+
+  .monster-bounce { animation: monsterBounce 0.45s ease; }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .preview-panel { position: static; }
+    .logo-text { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <div class="logo-wrap">
+      <div class="logo-icon">
+        <!-- Logo SVG: stylized monster skull with horns -->
+        <svg viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Left horn -->
+          <path d="M12 22 L6 4 L18 14 Z" fill="#ff6b1a" opacity="0.9"/>
+          <!-- Right horn -->
+          <path d="M40 22 L46 4 L34 14 Z" fill="#ff6b1a" opacity="0.9"/>
+          <!-- Head blob -->
+          <ellipse cx="26" cy="28" rx="18" ry="16" fill="#6b2fa0"/>
+          <!-- Inner glow -->
+          <ellipse cx="26" cy="27" rx="13" ry="11" fill="#8b45c8" opacity="0.5"/>
+          <!-- Left eye -->
+          <ellipse cx="19" cy="25" rx="5" ry="6" fill="#ff8c42"/>
+          <ellipse cx="19" cy="25" rx="2.5" ry="3.5" fill="#1a0a2e"/>
+          <circle cx="20.2" cy="23.5" r="1" fill="rgba(255,255,255,0.7)"/>
+          <!-- Right eye -->
+          <ellipse cx="33" cy="25" rx="5" ry="6" fill="#ff8c42"/>
+          <ellipse cx="33" cy="25" rx="2.5" ry="3.5" fill="#1a0a2e"/>
+          <circle cx="34.2" cy="23.5" r="1" fill="rgba(255,255,255,0.7)"/>
+          <!-- Mouth -->
+          <path d="M18 35 Q26 42 34 35" stroke="#1a0a2e" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <circle cx="21" cy="36" r="1.5" fill="#1a0a2e"/>
+          <circle cx="26" cy="38" r="1.5" fill="#1a0a2e"/>
+          <circle cx="31" cy="36" r="1.5" fill="#1a0a2e"/>
+        </svg>
+      </div>
+      <span class="logo-text">Monster Masher</span>
+    </div>
+    <p class="tagline">Erschaffe dein perfektes Ungeheuer</p>
+  </header>
+
+  <div class="main-grid">
+    <!-- Preview -->
+    <div class="preview-panel">
+      <p class="preview-label">Dein Monster</p>
+      <div class="monster-svg-wrap" id="monster-display">
+        <svg id="monster-svg" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+          <g id="svg-head"></g>
+          <g id="svg-body"></g>
+          <g id="svg-feet"></g>
+        </svg>
+      </div>
+      <div class="monster-name-display">
+        <div class="name" id="mon-name">Xorblax</div>
+        <div class="level" id="mon-level">★ Stufe 1 Schrecken ★</div>
+      </div>
+      <button class="mix-btn" onclick="randomMix()">⚡ Zufalls-Mix!</button>
+    </div>
+
+    <!-- Selectors -->
+    <div class="selector-panel">
+
+      <div class="part-section">
+        <div class="part-section-header">
+          <span class="part-badge badge-head">Kopf</span>
+        </div>
+        <div class="part-grid" id="head-grid"></div>
+      </div>
+
+      <div class="part-section">
+        <div class="part-section-header">
+          <span class="part-badge badge-body">Bauch</span>
+        </div>
+        <div class="part-grid" id="body-grid"></div>
+      </div>
+
+      <div class="part-section">
+        <div class="part-section-header">
+          <span class="part-badge badge-feet">Füße</span>
+        </div>
+        <div class="part-grid" id="feet-grid"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────
+// SVG MONSTER PARTS
+// All parts share viewBox 200x300 split:
+//   Head:  y 0–120  (rendered at y 0)
+//   Body:  y 100–200 (rendered at y 100)
+//   Feet:  y 190–300 (rendered at y 190)
+// Seam colors are coordinated at joints.
+// Body color used at neck & waist seams.
+// ─────────────────────────────────────────
+
+// COLOR PALETTES per monster body color (for seamless joints)
+// Each head has a "neck bottom" fill, each body has matching top/bottom, each feet has matching top
+
+const HEADS = [
+  {
+    name: "Zyklop",
+    // Single big eye, round blob head, antenna
+    svg: `
+      <!-- Antenna -->
+      <line x1="100" y1="8" x2="100" y2="30" stroke="#a966d8" stroke-width="3"/>
+      <circle cx="100" cy="6" r="5" fill="#ff6b1a"/>
+      <!-- Head blob -->
+      <ellipse cx="100" cy="72" rx="52" ry="50" fill="#6b2fa0"/>
+      <ellipse cx="100" cy="70" rx="46" ry="44" fill="#7a35b8" opacity="0.5"/>
+      <!-- Big eye -->
+      <ellipse cx="100" cy="65" rx="22" ry="24" fill="#ff8c42"/>
+      <ellipse cx="100" cy="66" rx="13" ry="15" fill="#1a0a2e"/>
+      <circle cx="106" cy="60" r="5" fill="rgba(255,255,255,0.8)"/>
+      <circle cx="94" cy="72" r="2" fill="rgba(255,255,255,0.4)"/>
+      <!-- Eyebrow -->
+      <path d="M80 46 Q100 38 120 46" stroke="#4a1e7a" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <!-- Mouth -->
+      <path d="M76 92 Q100 108 124 92" fill="#4a1e7a" stroke="none"/>
+      <path d="M76 92 Q100 105 124 92" fill="#ff6b1a" stroke="none" opacity="0.6"/>
+      <!-- Neck -->
+      <rect x="74" y="108" width="52" height="18" rx="6" fill="#6b2fa0"/>
+    `
+  },
+  {
+    name: "Vampir",
+    svg: `
+      <!-- Cape top / hair -->
+      <ellipse cx="100" cy="58" rx="55" ry="52" fill="#2d1254"/>
+      <!-- Face -->
+      <ellipse cx="100" cy="68" rx="40" ry="44" fill="#8b45c8"/>
+      <!-- Widow's peak hair -->
+      <path d="M60 40 Q100 15 140 40 Q130 30 100 38 Q70 30 60 40Z" fill="#1a0a2e"/>
+      <!-- Eyes -->
+      <ellipse cx="82" cy="62" rx="10" ry="9" fill="#ff3333"/>
+      <ellipse cx="82" cy="62" rx="5" ry="5.5" fill="#1a0a2e"/>
+      <circle cx="85" cy="59" r="2" fill="rgba(255,255,255,0.7)"/>
+      <ellipse cx="118" cy="62" rx="10" ry="9" fill="#ff3333"/>
+      <ellipse cx="118" cy="62" rx="5" ry="5.5" fill="#1a0a2e"/>
+      <circle cx="121" cy="59" r="2" fill="rgba(255,255,255,0.7)"/>
+      <!-- Eyebrows angled menacing -->
+      <path d="M72 51 L92 57" stroke="#1a0a2e" stroke-width="3" stroke-linecap="round"/>
+      <path d="M128 51 L108 57" stroke="#1a0a2e" stroke-width="3" stroke-linecap="round"/>
+      <!-- Nose -->
+      <path d="M96 70 L92 80 L108 80 L104 70" fill="none" stroke="#4a1e7a" stroke-width="2"/>
+      <!-- Fangs mouth -->
+      <path d="M74 90 Q100 104 126 90" fill="#4a1e7a"/>
+      <rect x="91" y="90" width="7" height="10" rx="2" fill="white"/>
+      <rect x="102" y="90" width="7" height="10" rx="2" fill="white"/>
+      <!-- Neck -->
+      <rect x="74" y="108" width="52" height="18" rx="6" fill="#8b45c8"/>
+    `
+  },
+  {
+    name: "Alien",
+    svg: `
+      <!-- Big dome head -->
+      <ellipse cx="100" cy="58" rx="58" ry="52" fill="#39d353" opacity="0.9"/>
+      <ellipse cx="100" cy="55" rx="50" ry="44" fill="#6aed7e" opacity="0.3"/>
+      <!-- Brain texture lines -->
+      <path d="M60 50 Q80 35 100 45 Q120 35 140 50" fill="none" stroke="#1a2e1a" stroke-width="1.5" opacity="0.4"/>
+      <path d="M55 65 Q75 55 100 60 Q125 55 145 65" fill="none" stroke="#1a2e1a" stroke-width="1.5" opacity="0.4"/>
+      <!-- 3 eyes -->
+      <ellipse cx="72" cy="65" rx="10" ry="11" fill="#1a0a2e"/>
+      <circle cx="72" cy="65" r="5" fill="#ff6b1a"/>
+      <circle cx="74" cy="62" r="2" fill="rgba(255,255,255,0.8)"/>
+      <ellipse cx="100" cy="60" rx="10" ry="12" fill="#1a0a2e"/>
+      <circle cx="100" cy="60" r="5.5" fill="#ff6b1a"/>
+      <circle cx="102" cy="57" r="2.2" fill="rgba(255,255,255,0.8)"/>
+      <ellipse cx="128" cy="65" rx="10" ry="11" fill="#1a0a2e"/>
+      <circle cx="128" cy="65" r="5" fill="#ff6b1a"/>
+      <circle cx="130" cy="62" r="2" fill="rgba(255,255,255,0.8)"/>
+      <!-- Slit mouth -->
+      <path d="M78 88 Q100 96 122 88" stroke="#1a2e1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <!-- Neck slim -->
+      <rect x="82" y="104" width="36" height="22" rx="8" fill="#39d353"/>
+    `
+  },
+  {
+    name: "Kürbis",
+    svg: `
+      <!-- Stalk -->
+      <rect x="94" y="4" width="12" height="22" rx="4" fill="#2d5a1b"/>
+      <ellipse cx="100" cy="4" rx="6" ry="4" fill="#39d353"/>
+      <!-- Pumpkin segments -->
+      <ellipse cx="100" cy="72" rx="52" ry="50" fill="#e8520a"/>
+      <ellipse cx="80" cy="72" rx="18" ry="46" fill="#cc4008" opacity="0.3"/>
+      <ellipse cx="100" cy="72" rx="4" ry="46" fill="#cc4008" opacity="0.3"/>
+      <ellipse cx="120" cy="72" rx="18" ry="46" fill="#cc4008" opacity="0.3"/>
+      <!-- Triangle eyes -->
+      <path d="M72 55 L86 55 L79 68 Z" fill="#ff8c42" opacity="0.9"/>
+      <path d="M114 55 L128 55 L121 68 Z" fill="#ff8c42" opacity="0.9"/>
+      <!-- Jagged mouth -->
+      <path d="M68 86 L76 80 L84 88 L92 78 L100 88 L108 78 L116 88 L124 80 L132 86 L132 98 L68 98Z" fill="#ff8c42" opacity="0.9"/>
+      <!-- Neck -->
+      <rect x="74" y="110" width="52" height="16" rx="6" fill="#e8520a"/>
+    `
+  },
+];
+
+const BODIES = [
+  {
+    name: "Schleimer",
+    svg: `
+      <!-- Shoulders blob -->
+      <ellipse cx="100" cy="118" rx="62" ry="18" fill="#6b2fa0"/>
+      <!-- Body blob dripping -->
+      <path d="M40 120 Q30 150 38 175 Q45 200 60 205 Q80 215 100 215 Q120 215 140 205 Q155 200 162 175 Q170 150 160 120 Z" fill="#8b45c8"/>
+      <!-- Slime drips -->
+      <ellipse cx="55" cy="210" rx="8" ry="12" fill="#6b2fa0" opacity="0.7"/>
+      <ellipse cx="78" cy="218" rx="6" ry="10" fill="#6b2fa0" opacity="0.7"/>
+      <ellipse cx="122" cy="218" rx="6" ry="10" fill="#6b2fa0" opacity="0.7"/>
+      <ellipse cx="148" cy="210" rx="7" ry="11" fill="#6b2fa0" opacity="0.7"/>
+      <!-- Belly texture -->
+      <ellipse cx="100" cy="165" rx="30" ry="35" fill="#a966d8" opacity="0.25"/>
+      <!-- Arms -->
+      <ellipse cx="32" cy="155" rx="16" ry="28" fill="#8b45c8" transform="rotate(-15,32,155)"/>
+      <ellipse cx="168" cy="155" rx="16" ry="28" fill="#8b45c8" transform="rotate(15,168,155)"/>
+      <!-- Claws left -->
+      <ellipse cx="22" cy="178" rx="6" ry="10" fill="#6b2fa0" transform="rotate(-20,22,178)"/>
+      <ellipse cx="35" cy="183" rx="5" ry="9" fill="#6b2fa0"/>
+      <ellipse cx="46" cy="178" rx="5" ry="9" fill="#6b2fa0" transform="rotate(20,46,178)"/>
+      <!-- Claws right -->
+      <ellipse cx="154" cy="178" rx="5" ry="9" fill="#6b2fa0" transform="rotate(-20,154,178)"/>
+      <ellipse cx="165" cy="183" rx="5" ry="9" fill="#6b2fa0"/>
+      <ellipse cx="178" cy="178" rx="6" ry="10" fill="#6b2fa0" transform="rotate(20,178,178)"/>
+      <!-- Waist join -->
+      <ellipse cx="100" cy="213" rx="44" ry="10" fill="#6b2fa0"/>
+    `
+  },
+  {
+    name: "Roboter",
+    svg: `
+      <!-- Shoulders -->
+      <rect x="28" y="112" width="144" height="16" rx="8" fill="#6b2fa0"/>
+      <!-- Torso box -->
+      <rect x="48" y="126" width="104" height="84" rx="12" fill="#4a1e7a"/>
+      <rect x="54" y="132" width="92" height="72" rx="8" fill="#2d1254"/>
+      <!-- Panel details -->
+      <rect x="64" y="142" width="32" height="22" rx="4" fill="#6b2fa0" opacity="0.8"/>
+      <circle cx="80" cy="153" r="7" fill="#ff6b1a" opacity="0.9"/>
+      <circle cx="80" cy="153" r="3" fill="#ffb07a"/>
+      <rect x="104" y="142" width="32" height="10" rx="3" fill="#1a0a2e"/>
+      <rect x="104" y="156" width="32" height="4" rx="2" fill="#8b45c8" opacity="0.7"/>
+      <rect x="104" y="164" width="20" height="4" rx="2" fill="#ff6b1a" opacity="0.7"/>
+      <!-- Screws -->
+      <circle cx="58" cy="136" r="3" fill="#6b2fa0"/>
+      <circle cx="142" cy="136" r="3" fill="#6b2fa0"/>
+      <circle cx="58" cy="196" r="3" fill="#6b2fa0"/>
+      <circle cx="142" cy="196" r="3" fill="#6b2fa0"/>
+      <!-- Arms mechanical -->
+      <rect x="14" y="126" width="36" height="14" rx="7" fill="#4a1e7a"/>
+      <rect x="12" y="138" width="32" height="44" rx="8" fill="#6b2fa0"/>
+      <rect x="150" y="126" width="36" height="14" rx="7" fill="#4a1e7a"/>
+      <rect x="156" y="138" width="32" height="44" rx="8" fill="#6b2fa0"/>
+      <!-- Waist -->
+      <rect x="56" y="208" width="88" height="14" rx="7" fill="#4a1e7a"/>
+      <ellipse cx="100" cy="222" rx="44" ry="10" fill="#4a1e7a"/>
+    `
+  },
+  {
+    name: "Skelett",
+    svg: `
+      <!-- Collar bones -->
+      <path d="M40 120 Q100 108 160 120" stroke="#c4b8d8" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <!-- Ribs -->
+      <rect x="82" y="118" width="36" height="90" rx="18" fill="#1a0a2e"/>
+      <!-- Rib pairs -->
+      <path d="M82 135 Q52 130 44 148 Q52 158 82 152" fill="#c4b8d8" stroke="none"/>
+      <path d="M118 135 Q148 130 156 148 Q148 158 118 152" fill="#c4b8d8"/>
+      <path d="M82 155 Q48 148 42 168 Q50 178 82 172" fill="#c4b8d8"/>
+      <path d="M118 155 Q152 148 158 168 Q150 178 118 172" fill="#c4b8d8"/>
+      <path d="M82 175 Q52 168 48 186 Q56 196 82 190" fill="#c4b8d8"/>
+      <path d="M118 175 Q148 168 152 186 Q144 196 118 190" fill="#c4b8d8"/>
+      <!-- Spine -->
+      <rect x="90" y="118" width="20" height="92" rx="4" fill="#c4b8d8" opacity="0.2"/>
+      <circle cx="100" cy="130" r="5" fill="#c4b8d8"/>
+      <circle cx="100" cy="148" r="5" fill="#c4b8d8"/>
+      <circle cx="100" cy="166" r="5" fill="#c4b8d8"/>
+      <circle cx="100" cy="184" r="5" fill="#c4b8d8"/>
+      <circle cx="100" cy="202" r="5" fill="#c4b8d8"/>
+      <!-- Arm bones -->
+      <path d="M40 126 Q24 140 20 175 Q24 185 34 185 Q44 185 44 175 Q42 148 52 130" fill="#c4b8d8"/>
+      <path d="M160 126 Q176 140 180 175 Q176 185 166 185 Q156 185 156 175 Q158 148 148 130" fill="#c4b8d8"/>
+      <!-- Pelvis -->
+      <path d="M56 208 Q56 222 100 224 Q144 222 144 208 Q130 200 100 198 Q70 200 56 208Z" fill="#c4b8d8"/>
+    `
+  },
+  {
+    name: "Tentakel",
+    svg: `
+      <!-- Upper body mantle -->
+      <ellipse cx="100" cy="140" rx="50" ry="34" fill="#39d353" opacity="0.85"/>
+      <ellipse cx="100" cy="135" rx="42" ry="26" fill="#6aed7e" opacity="0.3"/>
+      <!-- Suction spots -->
+      <circle cx="80" cy="138" r="5" fill="#1a2e1a" opacity="0.5"/>
+      <circle cx="100" cy="132" r="5" fill="#1a2e1a" opacity="0.5"/>
+      <circle cx="120" cy="138" r="5" fill="#1a2e1a" opacity="0.5"/>
+      <!-- Tentacles -->
+      <path d="M50 148 Q20 160 14 188 Q18 205 28 200 Q36 196 38 178 Q42 162 58 158" fill="#39d353" stroke="none"/>
+      <circle cx="20" cy="197" r="6" fill="#1a2e1a" opacity="0.6"/>
+      <path d="M68 162 Q52 178 46 210 Q50 224 60 218 Q68 212 66 194 Q68 178 78 168" fill="#39d353"/>
+      <circle cx="52" cy="216" r="5" fill="#1a2e1a" opacity="0.6"/>
+      <path d="M150 148 Q180 160 186 188 Q182 205 172 200 Q164 196 162 178 Q158 162 142 158" fill="#39d353"/>
+      <circle cx="180" cy="197" r="6" fill="#1a2e1a" opacity="0.6"/>
+      <path d="M132 162 Q148 178 154 210 Q150 224 140 218 Q132 212 134 194 Q132 178 122 168" fill="#39d353"/>
+      <circle cx="148" cy="216" r="5" fill="#1a2e1a" opacity="0.6"/>
+      <!-- Center bottom -->
+      <path d="M86 168 Q80 195 84 218 Q90 228 100 226 Q110 228 116 218 Q120 195 114 168" fill="#39d353"/>
+      <!-- Waist -->
+      <ellipse cx="100" cy="172" rx="44" ry="10" fill="#2db840"/>
+    `
+  },
+];
+
+const FEET = [
+  {
+    name: "Klauen",
+    svg: `
+      <!-- Legs -->
+      <rect x="62" y="220" width="30" height="42" rx="10" fill="#6b2fa0"/>
+      <rect x="108" y="220" width="30" height="42" rx="10" fill="#6b2fa0"/>
+      <!-- Feet blobs -->
+      <ellipse cx="77" cy="265" rx="28" ry="16" fill="#8b45c8"/>
+      <ellipse cx="123" cy="265" rx="28" ry="16" fill="#8b45c8"/>
+      <!-- Claws left foot -->
+      <ellipse cx="56" cy="272" rx="8" ry="14" fill="#4a1e7a" transform="rotate(-20,56,272)"/>
+      <ellipse cx="72" cy="278" rx="7" ry="13" fill="#4a1e7a"/>
+      <ellipse cx="88" cy="275" rx="7" ry="12" fill="#4a1e7a" transform="rotate(15,88,275)"/>
+      <ellipse cx="100" cy="268" rx="6" ry="10" fill="#4a1e7a" transform="rotate(30,100,268)"/>
+      <!-- Claws right foot -->
+      <ellipse cx="100" cy="268" rx="6" ry="10" fill="#4a1e7a" transform="rotate(-30,100,268)"/>
+      <ellipse cx="112" cy="275" rx="7" ry="12" fill="#4a1e7a" transform="rotate(-15,112,275)"/>
+      <ellipse cx="128" cy="278" rx="7" ry="13" fill="#4a1e7a"/>
+      <ellipse cx="144" cy="272" rx="8" ry="14" fill="#4a1e7a" transform="rotate(20,144,272)"/>
+    `
+  },
+  {
+    name: "Tentakel",
+    svg: `
+      <!-- Tentacle legs squiggly -->
+      <path d="M70 220 Q50 235 55 252 Q60 268 52 280 Q46 290 50 298" stroke="#39d353" stroke-width="18" fill="none" stroke-linecap="round"/>
+      <path d="M86 222 Q78 240 82 258 Q86 274 80 286 Q74 296 76 300" stroke="#39d353" stroke-width="14" fill="none" stroke-linecap="round"/>
+      <path d="M114 222 Q122 240 118 258 Q114 274 120 286 Q126 296 124 300" stroke="#39d353" stroke-width="14" fill="none" stroke-linecap="round"/>
+      <path d="M130 220 Q150 235 145 252 Q140 268 148 280 Q154 290 150 298" stroke="#39d353" stroke-width="18" fill="none" stroke-linecap="round"/>
+      <!-- Suction cups -->
+      <circle cx="52" cy="252" r="5" fill="#1a2e1a" opacity="0.6"/>
+      <circle cx="148" cy="252" r="5" fill="#1a2e1a" opacity="0.6"/>
+      <circle cx="80" cy="270" r="4" fill="#1a2e1a" opacity="0.6"/>
+      <circle cx="120" cy="270" r="4" fill="#1a2e1a" opacity="0.6"/>
+    `
+  },
+  {
+    name: "Roboter",
+    svg: `
+      <!-- Hydraulic legs -->
+      <rect x="64" y="220" width="26" height="36" rx="6" fill="#4a1e7a"/>
+      <rect x="110" y="220" width="26" height="36" rx="6" fill="#4a1e7a"/>
+      <!-- Knee joints -->
+      <ellipse cx="77" cy="255" rx="14" ry="10" fill="#6b2fa0"/>
+      <ellipse cx="123" cy="255" rx="14" ry="10" fill="#6b2fa0"/>
+      <!-- Lower legs -->
+      <rect x="66" y="254" width="22" height="32" rx="5" fill="#2d1254"/>
+      <rect x="112" y="254" width="22" height="32" rx="5" fill="#2d1254"/>
+      <!-- Feet plates -->
+      <rect x="52" y="280" width="50" height="16" rx="5" fill="#4a1e7a"/>
+      <rect x="98" y="280" width="50" height="16" rx="5" fill="#4a1e7a"/>
+      <!-- Toe details -->
+      <rect x="54" y="286" width="12" height="8" rx="2" fill="#6b2fa0"/>
+      <rect x="68" y="286" width="12" height="8" rx="2" fill="#6b2fa0"/>
+      <rect x="82" y="286" width="12" height="8" rx="2" fill="#6b2fa0"/>
+      <rect x="100" y="286" width="12" height="8" rx="2" fill="#6b2fa0"/>
+      <rect x="114" y="286" width="12" height="8" rx="2" fill="#6b2fa0"/>
+      <rect x="128" y="286" width="12" height="8" rx="2" fill="#6b2fa0"/>
+      <!-- Exhaust vents -->
+      <circle cx="66" cy="238" r="4" fill="#ff6b1a" opacity="0.6"/>
+      <circle cx="112" cy="238" r="4" fill="#ff6b1a" opacity="0.6"/>
+    `
+  },
+  {
+    name: "Fledermaus",
+    svg: `
+      <!-- Wing-legs hybrid -->
+      <path d="M100 220 Q60 225 30 250 Q10 265 18 282 Q28 295 48 286 Q68 276 80 258 Q90 242 100 238" fill="#4a1e7a"/>
+      <path d="M100 220 Q140 225 170 250 Q190 265 182 282 Q172 295 152 286 Q132 276 120 258 Q110 242 100 238" fill="#4a1e7a"/>
+      <!-- Wing membrane texture -->
+      <path d="M100 228 Q70 238 48 260 Q34 274 40 283" stroke="#6b2fa0" stroke-width="1.5" fill="none" opacity="0.6"/>
+      <path d="M100 228 Q130 238 152 260 Q166 274 160 283" stroke="#6b2fa0" stroke-width="1.5" fill="none" opacity="0.6"/>
+      <path d="M100 232 Q80 245 62 268" stroke="#6b2fa0" stroke-width="1.5" fill="none" opacity="0.4"/>
+      <path d="M100 232 Q120 245 138 268" stroke="#6b2fa0" stroke-width="1.5" fill="none" opacity="0.4"/>
+      <!-- Claws at tips -->
+      <ellipse cx="24" cy="283" rx="8" ry="6" fill="#2d1254" transform="rotate(-30,24,283)"/>
+      <ellipse cx="176" cy="283" rx="8" ry="6" fill="#2d1254" transform="rotate(30,176,283)"/>
+    `
+  },
+];
+
+// ─────────────────────────────────────────
+// State & names
+// ─────────────────────────────────────────
+let sel = { head: 0, body: 0, feet: 0 };
+
+const firstNames = ["Xorblax","Grombul","Zikthar","Vorrex","Slomph","Gurblax","Thraxon","Kweebo","Draznak","Blorbix"];
+const epithets = ["der Grässliche","des Schattens","der Ewige","vom Sumpf","der Zerquetschte","aus der Tiefe","der Sabbernde","der Glibberige","der Unsterbliche","vom Mondlicht"];
+const levels = ["⚡ Stufe 1 Schrecken ⚡","☠ Erzfeind ☠","★ Legendäres Ungeheuer ★","☣ Kosmischer Schrecken ☣","♾ Unbeschreibliches Wesen ♾"];
+
+function rndName() {
+  const n = firstNames[Math.floor(Math.random()*firstNames.length)];
+  const e = epithets[Math.floor(Math.random()*epithets.length)];
+  const l = levels[Math.floor(Math.random()*levels.length)];
+  document.getElementById('mon-name').textContent = n + ' ' + e;
+  document.getElementById('mon-level').textContent = l;
+}
+
+// ─────────────────────────────────────────
+// Render
+// ─────────────────────────────────────────
+function renderMonster(animate) {
+  document.getElementById('svg-head').innerHTML = HEADS[sel.head].svg;
+  document.getElementById('svg-body').innerHTML = BODIES[sel.body].svg;
+  document.getElementById('svg-feet').innerHTML = FEET[sel.feet].svg;
+  if (animate) {
+    const wrap = document.getElementById('monster-svg');
+    wrap.classList.remove('monster-bounce');
+    void wrap.offsetWidth;
+    wrap.classList.add('monster-bounce');
+    setTimeout(() => wrap.classList.remove('monster-bounce'), 500);
+  }
+}
+
+function renderGrid(gridId, items, type) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = items.map((p, i) => {
+    const selClass = sel[type] === i ? `selected-${type}` : '';
+    return `<button class="part-btn ${selClass}" onclick="pick('${type}',${i})" title="${p.name}">
+      <svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">${p.svg}</svg>
+    </button>`;
+  }).join('');
+}
+
+function pick(type, i) {
+  sel[type] = i;
+  renderMonster(true);
+  renderAll();
+  rndName();
+}
+
+function renderAll() {
+  renderGrid('head-grid', HEADS, 'head');
+  renderGrid('body-grid', BODIES, 'body');
+  renderGrid('feet-grid', FEET, 'feet');
+}
+
+function randomMix() {
+  sel.head = Math.floor(Math.random()*HEADS.length);
+  sel.body = Math.floor(Math.random()*BODIES.length);
+  sel.feet = Math.floor(Math.random()*FEET.length);
+  renderMonster(true);
+  renderAll();
+  rndName();
+}
+
+// ─────────────────────────────────────────
+// Floating particles
+// ─────────────────────────────────────────
+const symbols = ['☠','⚡','✦','🌙','★','☣','♾','⬡'];
+for (let i = 0; i < 14; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.textContent = symbols[i % symbols.length];
+  p.style.left = Math.random()*100+'vw';
+  p.style.animationDuration = (12+Math.random()*18)+'s';
+  p.style.animationDelay = (-Math.random()*20)+'s';
+  p.style.fontSize = (14+Math.random()*14)+'px';
+  document.body.appendChild(p);
+}
+
+// ─────────────────────────────────────────
+// Init
+// ─────────────────────────────────────────
+renderAll();
+renderMonster(false);
+rndName();
+</script>
+</body>
+</html>
